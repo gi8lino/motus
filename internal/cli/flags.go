@@ -24,7 +24,7 @@ type Flags struct {
 	// Database contains shared PostgreSQL configuration.
 	Database appkitconfig.Postgres
 	// Authentication contains shared authentication configuration.
-	Authentication appkitconfig.Authentication
+	Authentication appkitconfig.AuthenticationOverrides
 	// Proxy contains shared trusted-proxy configuration.
 	Proxy appkitconfig.Proxy
 	// OIDC contains shared OpenID Connect configuration.
@@ -53,7 +53,7 @@ func Parse(args []string, version string) (flags Flags, err error) {
 	finalizeServer := appkitconfig.RegisterServer(tf, &flags.Server, appkitconfig.ServerOptions{})
 
 	appkitconfig.RegisterPostgres(tf, &flags.Database, appkitconfig.PostgresOptions{})
-	finalizeAuthentication := appkitconfig.RegisterAuthentication(
+	finalizeAuthentication := appkitconfig.RegisterAuthenticationOverrides(
 		tf,
 		&flags.Authentication,
 		appkitconfig.AuthenticationOptions{RegisterSessionLifetime: true, DefaultSessionLifetime: 30 * 24 * time.Hour},
