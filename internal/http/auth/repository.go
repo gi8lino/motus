@@ -30,7 +30,7 @@ type oidcLoginService interface {
 	Login(context.Context, string, string, string, string, string) (*db.User, error)
 }
 type trustedProxyLoginService interface {
-	Login(context.Context, string, string, string, bool, bool) (*db.User, error)
+	Login(context.Context, string, string, string, string) (*db.User, error)
 }
 type settingsRepository interface {
 	AuthenticationSettings(context.Context) (db.AuthenticationSettings, error)

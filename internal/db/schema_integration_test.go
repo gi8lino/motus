@@ -43,6 +43,26 @@ func TestEnsureSchemaPostgres(t *testing.T) {
 		}
 	})
 
+	t.Run("stable identity profile override and reset", func(t *testing.T) {
+		store := newMigrationTestStore(t, ctx, admin, databaseURL, "motus_profile_test_")
+		require.NoError(t, store.EnsureSchema(ctx, logger))
+		user, err := store.ResolveExternalIdentity(ctx, "trusted-proxy", "stable-id", "alice@example.test", "Alice", true)
+		require.NoError(t, err)
+		require.Equal(t, "Alice", user.Name)
+		require.NoError(t, store.UpdateUserName(ctx, user.ID, "My Name"))
+		updated, err := store.ResolveExternalIdentity(ctx, "trusted-proxy", "stable-id", "new@example.test", "New Provider Name", false)
+		require.NoError(t, err)
+		require.Equal(t, user.ID, updated.ID)
+		require.Equal(t, "My Name", updated.Name)
+		require.NoError(t, store.UpdateUserName(ctx, user.ID, ""))
+		updated, err = store.GetUser(ctx, user.ID)
+		require.NoError(t, err)
+		require.Equal(t, "New Provider Name", updated.Name)
+		updated, err = store.ResolveExternalIdentity(ctx, "trusted-proxy", "stable-id", "new@example.test", "Changed Again", false)
+		require.NoError(t, err)
+		require.Equal(t, "Changed Again", updated.Name)
+	})
+
 	t.Run("existing schema without migration history", func(t *testing.T) {
 		store := newMigrationTestStore(t, ctx, admin, databaseURL, "motus_legacy_test_")
 

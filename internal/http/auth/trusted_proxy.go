@@ -22,7 +22,7 @@ func NewTrustedProxy(loginService trustedProxyLoginService, settings appkitproxy
 		if err != nil {
 			return db.User{}, appkitauth.ErrInvalidCredentials
 		}
-		user, err := loginService.Login(ctx, identity.Username, email, identity.DisplayName, false, false)
+		user, err := loginService.Login(ctx, identity.Subject, identity.Username, email, identity.DisplayName)
 		if err != nil {
 			return db.User{}, err
 		}

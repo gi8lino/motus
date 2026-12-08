@@ -320,6 +320,7 @@ func (b *browserAuthenticator) completeSetup() {
 // Empty legacy database lists mean "not configured" and inherit appkit defaults.
 func persistedProxyLayer(settings db.AuthenticationSettings) appkitproxy.Layer {
 	return appkitproxy.Layer{
+		SubjectHeaders:     configuredHeaders(settings.TrustedSubjectHeaders),
 		UsernameHeaders:    configuredHeaders(settings.TrustedUsernameHeaders),
 		EmailHeaders:       configuredHeaders(settings.TrustedEmailHeaders),
 		DisplayNameHeaders: configuredHeaders(settings.TrustedDisplayNameHeaders),
@@ -365,7 +366,8 @@ func authenticationSettingsEqual(left, right db.AuthenticationSettings) bool {
 		left.OIDCAdminGroup != right.OIDCAdminGroup {
 		return false
 	}
-	return stringSlicesEqual(left.TrustedUsernameHeaders, right.TrustedUsernameHeaders) &&
+	return stringSlicesEqual(left.TrustedSubjectHeaders, right.TrustedSubjectHeaders) &&
+		stringSlicesEqual(left.TrustedUsernameHeaders, right.TrustedUsernameHeaders) &&
 		stringSlicesEqual(left.TrustedEmailHeaders, right.TrustedEmailHeaders) &&
 		stringSlicesEqual(left.TrustedDisplayNameHeaders, right.TrustedDisplayNameHeaders) &&
 		stringSlicesEqual(left.TrustedGroupHeaders, right.TrustedGroupHeaders)

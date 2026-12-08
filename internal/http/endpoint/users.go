@@ -220,7 +220,7 @@ func ChangePassword(local *httpauth.Local, logger *slog.Logger) http.HandlerFunc
 // UpdateUserName updates the current user's display name.
 func UpdateUserName(service *users.Service, logger *slog.Logger) http.HandlerFunc {
 	type updateUserNameRequest struct {
-		Name string `json:"name"`
+		Name *string `json:"name"`
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		userID, err := currentUser(r, "")
@@ -237,7 +237,11 @@ func UpdateUserName(service *users.Service, logger *slog.Logger) http.HandlerFun
 			return
 		}
 
-		if err := service.UpdateName(r.Context(), userID, req.Name); err != nil {
+		if req.Name == nil {
+			response.Problem(w, http.StatusBadRequest, "display name field is required")
+			return
+		}
+		if err := service.UpdateName(r.Context(), userID, *req.Name); err != nil {
 			logger.Error("user name update", "event", "user_name_update_failed", "err", err)
 			response.ServiceError(logger, w, err)
 			return

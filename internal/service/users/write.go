@@ -103,8 +103,8 @@ func (s *Service) UpdateRole(ctx context.Context, id string, isAdmin bool) error
 // UpdateName changes the display name for the user profile.
 func (s *Service) UpdateName(ctx context.Context, userID, name string) error {
 	cleanName := strings.TrimSpace(name)
-	if cleanName == "" {
-		return errpkg.NewErrorWithScope(errpkg.ErrorValidation, "name is required", errorScope)
+	if !utils.ValidDisplayName(cleanName) {
+		return errpkg.NewErrorWithScope(errpkg.ErrorValidation, "display name must contain at most 100 characters and no control characters", errorScope)
 	}
 	if err := s.store.UpdateUserName(ctx, userID, cleanName); err != nil {
 		return errpkg.NewErrorWithScope(errpkg.ErrorInternal, err.Error(), errorScope)

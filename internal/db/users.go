@@ -197,9 +197,14 @@ func (s *Store) UpdateUserAdmin(ctx context.Context, userID string, isAdmin bool
 func (s *Store) UpdateUserName(ctx context.Context, userID, name string) error {
 	// Persist the display name for the target user.
 	tag, err := s.pool.Exec(ctx, `
-		UPDATE users
-		SET name=$1
-		WHERE id=$2
+		UPDATE users u
+		SET display_name_override=$1,
+		    name=COALESCE(NULLIF($1, ''), (
+		        SELECT NULLIF(i.display_name, '') FROM auth_identities i
+		        WHERE i.user_id=u.id AND i.display_name<>''
+		        ORDER BY i.last_seen_at DESC, i.provider, i.subject LIMIT 1
+		    ), u.id)
+		WHERE u.id=$2
 	`, strings.TrimSpace(name), strings.TrimSpace(userID))
 	if err != nil {
 		return err

@@ -412,7 +412,7 @@ function DisplayNameForm({
   }, [currentName]);
 
   const trimmed = name.trim();
-  const canSave = trimmed.length > 0 && trimmed !== currentName;
+  const canSave = trimmed !== currentName;
 
   return (
     <div className="field">
@@ -424,6 +424,7 @@ function DisplayNameForm({
             setName(e.target.value);
             setError(null);
           }}
+          maxLength={100}
           placeholder={UI_TEXT.placeholders.yourName}
         />
         <button
@@ -445,6 +446,7 @@ function DisplayNameForm({
           {saving ? UI_TEXT.account.saving : UI_TEXT.account.save}
         </button>
       </div>
+      <div className="muted small">Leave empty to use the provider name or account ID.</div>
       {error && <div className="muted small">{error}</div>}
     </div>
   );

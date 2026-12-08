@@ -9,8 +9,10 @@ import (
 // AuthenticationSettings is the persisted, non-secret browser authentication configuration.
 type AuthenticationSettings struct {
 	// Mode selects the browser authentication strategy.
-	Mode                      appkitauth.Mode
-	AllowRegistration         bool
+	Mode              appkitauth.Mode
+	AllowRegistration bool
+	// TrustedSubjectHeaders optionally requires a verified stable proxy subject.
+	TrustedSubjectHeaders     []string
 	TrustedUsernameHeaders    []string
 	TrustedEmailHeaders       []string
 	TrustedDisplayNameHeaders []string

@@ -123,6 +123,7 @@ Motus can be configured using command-line flags or environment variables. Envir
 - `--public-url` (default `http://localhost:8080`): externally visible base URL used for browser callbacks.
 - `--auth-mode` (optional deployment override): one of `local`, `proxy`, `oidc`, or `none`.
 - `--trusted-proxy-cidrs`: allowed immediate proxy CIDRs, or an explicit `*` to trust every peer.
+- `--trusted-subject-headers`: opt-in stable provider subject headers, e.g. `X-Auth-Request-Subject`. When configured, a missing subject rejects authentication. Migrate existing `trusted-proxy` identity links explicitly before enabling; matching email is not authorization.
 - `--trusted-username-headers`, `--trusted-email-headers`: optional ordered identity headers used in proxy mode. Appkit supplies defaults unless replaced by persisted settings or explicit deployment overrides.
 - `--allow-user-registration` (optional override): control automatic registration of external identities.
 - `--session-lifetime` (default `720h`): lifetime of local and OIDC authentication sessions.
@@ -271,3 +272,9 @@ The application never trusts `X-Forwarded-For` as evidence of an authenticated p
 
 Appkit-managed sessions use purpose-separated hashes; existing Motus session cookies
 remain valid through the legacy lookup path until they expire or are revoked.
+
+### Display names
+
+Existing account names are preserved as explicit overrides when upgrading. New external accounts follow their verified provider display name until a user sets an override in Profile. Clear the field and save to reset to the most recently recorded provider display name or account ID. Provider metadata and stable subjects remain independent of the editable name.
+
+Before enabling stable subject headers for an existing Motus installation, back up PostgreSQL, disable automatic registration, verify the old account-to-provider mapping independently, and explicitly update the `trusted-proxy` row in `auth_identities` to the verified new subject. Retain its existing `user_id`; do not rewrite users, workouts or training ownership. Never infer the mapping solely from an email claim. Keep the previous username/email header priority until the migration.

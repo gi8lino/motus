@@ -14,8 +14,8 @@ import (
 
 type testProxyLogin struct{}
 
-func (testProxyLogin) Login(_ context.Context, user, email, _ string, _, _ bool) (*db.User, error) {
-	return &db.User{ID: user, Name: email}, nil
+func (testProxyLogin) Login(_ context.Context, subject, user, email, _ string) (*db.User, error) {
+	return &db.User{ID: subject, Name: email}, nil
 }
 
 func TestProxyRejectsUntrustedPeers(t *testing.T) {
@@ -93,4 +93,22 @@ func TestProxyEmailOnlyIdentity(t *testing.T) {
 	user, err := provider.Authenticate(request)
 	require.NoError(t, err)
 	require.Equal(t, "alice@example.com", user.ID)
+}
+
+func TestProxyStableSubject(t *testing.T) {
+	t.Parallel()
+	cfg := appkitproxy.Defaults()
+	cfg.TrustedCIDRs = []string{"*"}
+	cfg.SubjectHeaders = []string{"X-Auth-Request-Subject"}
+	provider, err := NewTrustedProxy(testProxyLogin{}, cfg)
+	require.NoError(t, err)
+	request := httptest.NewRequest(http.MethodGet, "/api/me", nil)
+	request.Header.Set("X-Auth-Request-User", "alice")
+	request.Header.Set("X-Auth-Request-Email", "alice@example.com")
+	_, err = provider.Authenticate(request)
+	require.ErrorIs(t, err, appkitproxy.ErrMissingSubject)
+	request.Header.Set("X-Auth-Request-Subject", "stable-id")
+	user, err := provider.Authenticate(request)
+	require.NoError(t, err)
+	require.Equal(t, "stable-id", user.ID)
 }

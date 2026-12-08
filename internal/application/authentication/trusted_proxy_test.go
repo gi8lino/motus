@@ -13,10 +13,11 @@ import (
 
 // proxyLoginRepository simulates persisted identities and records registration policy decisions.
 type proxyLoginRepository struct {
-	settings   db.AuthenticationSettings
-	lookupErr  error
-	resolveErr error
-	allowSeen  *bool
+	settings    db.AuthenticationSettings
+	lookupErr   error
+	resolveErr  error
+	allowSeen   *bool
+	subjectSeen string
 }
 
 // AuthenticationSettings reads the stored registration flag for an unset deployment override.
@@ -33,8 +34,9 @@ func (r *proxyLoginRepository) GetIdentityUser(context.Context, string, string) 
 }
 
 // ResolveExternalIdentity records whether provisioning was permitted.
-func (r *proxyLoginRepository) ResolveExternalIdentity(_ context.Context, _, _, _, _ string, allow bool) (*db.User, error) {
+func (r *proxyLoginRepository) ResolveExternalIdentity(_ context.Context, _, subject, _, _ string, allow bool) (*db.User, error) {
 	r.allowSeen = &allow
+	r.subjectSeen = subject
 	if r.resolveErr != nil {
 		return nil, r.resolveErr
 	}
@@ -49,7 +51,7 @@ func TestProxyRegistrationOverrideAndExistingAccountConflict(t *testing.T) {
 		resolveErr: db.ErrIdentityEmailInUse,
 	}
 	allow := true
-	_, err := NewTrustedProxy(repo, allow).Login(context.Background(), "alice@example.com", "alice@example.com", "Alice", false, false)
+	_, err := NewTrustedProxy(repo, allow).Login(context.Background(), "alice@example.com", "alice@example.com", "alice@example.com", "Alice")
 	require.ErrorIs(t, err, appkitauth.ErrForbidden)
 	require.ErrorIs(t, err, db.ErrIdentityEmailInUse)
 	require.NotNil(t, repo.allowSeen)
@@ -60,7 +62,7 @@ func TestProxyRegistrationOverrideAndExistingAccountConflict(t *testing.T) {
 func TestProxyRegistrationDisabledIsNotInfrastructureFailure(t *testing.T) {
 	t.Parallel()
 	repo := &proxyLoginRepository{resolveErr: db.ErrIdentityRegistrationDisabled}
-	_, err := NewTrustedProxy(repo, false).Login(context.Background(), "alice@example.com", "alice@example.com", "", false, false)
+	_, err := NewTrustedProxy(repo, false).Login(context.Background(), "alice@example.com", "alice@example.com", "alice@example.com", "")
 	require.ErrorIs(t, err, appkitauth.ErrForbidden)
 	require.ErrorIs(t, err, db.ErrIdentityRegistrationDisabled)
 	require.NotNil(t, repo.allowSeen)
@@ -73,7 +75,15 @@ func TestProxyDatabaseErrorIsPreserved(t *testing.T) {
 	underlying := errors.New("database unavailable")
 	repo := &proxyLoginRepository{resolveErr: underlying}
 	allow := true
-	_, err := NewTrustedProxy(repo, allow).Login(context.Background(), "alice@example.com", "alice@example.com", "", false, false)
+	_, err := NewTrustedProxy(repo, allow).Login(context.Background(), "alice@example.com", "alice@example.com", "alice@example.com", "")
 	require.ErrorIs(t, err, underlying)
 	require.NotErrorIs(t, err, appkitauth.ErrForbidden)
+}
+
+func TestProxyPreservesStableSubject(t *testing.T) {
+	t.Parallel()
+	repo := &proxyLoginRepository{}
+	_, err := NewTrustedProxy(repo, true).Login(t.Context(), "stable-id", "alice", "alice@example.com", "Alice")
+	require.NoError(t, err)
+	require.Equal(t, "stable-id", repo.subjectSeen)
 }

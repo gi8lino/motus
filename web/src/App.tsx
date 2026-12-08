@@ -17,6 +17,7 @@ import {
   Typography,
 } from "@mui/material";
 import {
+  getCurrentUser,
   getWorkout,
   logoutUser,
   setupUser,
@@ -340,9 +341,10 @@ export default function App() {
     async (name: string) => {
       if (!currentUserId) throw new Error("No active user");
       await updateUserName(name);
+      const updated = await getCurrentUser();
       users.setData?.((prev) =>
         prev
-          ? prev.map((u) => (u.id === currentUserId ? { ...u, name } : u))
+          ? prev.map((u) => (u.id === currentUserId ? { ...u, name: updated.name } : u))
           : prev,
       );
     },

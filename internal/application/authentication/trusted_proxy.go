@@ -27,13 +27,13 @@ func NewTrustedProxy(repo externalAccountStore, allowRegistration bool) *Trusted
 }
 
 // Login resolves a trusted-proxy identity and provisions unknown identities only when allowed.
-func (s *TrustedProxy) Login(ctx context.Context, username, email, displayName string, _ bool, _ bool) (*db.User, error) {
+func (s *TrustedProxy) Login(ctx context.Context, subject, username, email, displayName string) (*db.User, error) {
 	user, err := s.accounts.Login(
 		ctx,
 		s.policy,
 		provisioning.Identity{
 			Issuer:      "trusted-proxy",
-			Subject:     username,
+			Subject:     subject,
 			Username:    username,
 			Email:       email,
 			DisplayName: displayName,
