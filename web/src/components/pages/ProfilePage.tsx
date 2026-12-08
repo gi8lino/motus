@@ -446,7 +446,9 @@ function DisplayNameForm({
           {saving ? UI_TEXT.account.saving : UI_TEXT.account.save}
         </button>
       </div>
-      <div className="muted small">Leave empty to use the provider name or account ID.</div>
+      <div className="muted small">
+        Leave empty to use the provider name or account ID.
+      </div>
       {error && <div className="muted small">{error}</div>}
     </div>
   );

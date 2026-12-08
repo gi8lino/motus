@@ -344,7 +344,9 @@ export default function App() {
       const updated = await getCurrentUser();
       users.setData?.((prev) =>
         prev
-          ? prev.map((u) => (u.id === currentUserId ? { ...u, name: updated.name } : u))
+          ? prev.map((u) =>
+              u.id === currentUserId ? { ...u, name: updated.name } : u,
+            )
           : prev,
       );
     },
