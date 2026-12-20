@@ -45,7 +45,7 @@ func TestParse(t *testing.T) {
 		assert.Equal(t, appkitlogging.LogFormatJSON, cfg.Logging.Format)
 		assert.False(t, cfg.Logging.Debug)
 		assert.False(t, cfg.Logging.AccessLog)
-		assert.Equal(t, testDatabaseURL, cfg.Database.URL)
+		assert.Equal(t, testDatabaseURL, cfg.Database.URL.Reveal())
 		assert.Nil(t, cfg.Authentication.AllowRegistrationOverride)
 		assert.Empty(t, cfg.Authentication.ModeOverride)
 	})
