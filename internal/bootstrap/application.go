@@ -98,8 +98,8 @@ func newBrowserConfig(cfg cli.Flags) httpauth.BrowserConfig {
 		OIDC: httpauth.OIDCConfig{
 			Issuer:        cfg.OIDC.Issuer,
 			ClientID:      cfg.OIDC.ClientID,
-			ClientSecret:  cfg.OIDC.ClientSecret,
-			SessionSecret: cfg.OIDC.SessionSecret,
+			ClientSecret:  cfg.OIDC.ClientSecret.Reveal(),
+			SessionSecret: cfg.OIDC.SessionSecret.Reveal(),
 			PublicURL:     cfg.Server.PublicURL,
 			RoutePrefix:   cfg.Server.RoutePrefix,
 			GroupClaim:    oidcGroupClaimOverride(cfg),
