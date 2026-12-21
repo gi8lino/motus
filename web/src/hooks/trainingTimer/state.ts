@@ -1,7 +1,7 @@
 import type { TrainingState, TrainingStepState } from "../../types";
-import { normalizeTimestamp } from "../../utils/time";
-import { STEP_TYPE_PAUSE, normalizeStepType } from "../../utils/step";
-import { now } from "./clock";
+import { normalizeTimestamp } from "../../utils/time.ts";
+import { STEP_TYPE_PAUSE, normalizeStepType } from "../../utils/step.ts";
+import { now } from "./clock.ts";
 import type { NormalizedState } from "./types";
 
 // isAutoAdvanceStep returns true when a step should auto-advance at timer end.
@@ -127,7 +127,7 @@ export function setRunning(state: NormalizedState, running: boolean): void {
   applyStepFlags(state);
 }
 
-// advanceIndex moves to next step and applies superset skip and done logic.
+// advanceIndex completes the current step and advances to the next round or step.
 export function advanceIndex(state: NormalizedState): void {
   const currentIdx = state.currentIndex ?? 0;
   const current = state.steps?.[currentIdx];
@@ -138,22 +138,7 @@ export function advanceIndex(state: NormalizedState): void {
     current.running = false;
   }
 
-  const skipSubsetId =
-    current && current.superset && current.subsetId
-      ? String(current.subsetId)
-      : null;
-
-  let nextIdx = currentIdx + 1;
-  if (skipSubsetId) {
-    while (nextIdx < (state.steps?.length || 0)) {
-      const candidate = state.steps[nextIdx];
-      if (candidate?.subsetId === skipSubsetId) {
-        nextIdx += 1;
-        continue;
-      }
-      break;
-    }
-  }
+  const nextIdx = currentIdx + 1;
 
   if (!state.steps?.length || nextIdx >= state.steps.length) {
     state.done = true;

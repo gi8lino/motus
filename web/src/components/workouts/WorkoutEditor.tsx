@@ -56,6 +56,7 @@ export function WorkoutsEditor({
   const { saveWorkout, updateWorkout, closeWorkoutModal } =
     useWorkoutFormActions({
       currentUserId,
+      editingWorkout,
       workoutDirty,
       setSelectedWorkoutId,
       setEditingWorkout,

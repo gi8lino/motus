@@ -10,6 +10,7 @@ import { UI_TEXT } from "../utils/uiText";
 // UseWorkoutFormActionsArgs describes dependencies for workout form actions.
 type UseWorkoutFormActionsArgs = {
   currentUserId: string | null;
+  editingWorkout: Workout | null;
   workoutDirty: boolean;
   setSelectedWorkoutId: (id: string | null) => void;
   setEditingWorkout: (workout: Workout | null) => void;
@@ -27,6 +28,7 @@ type UseWorkoutFormActionsArgs = {
 // useWorkoutFormActions centralizes create/update/close workflow for workouts.
 export function useWorkoutFormActions({
   currentUserId,
+  editingWorkout,
   workoutDirty,
   setSelectedWorkoutId,
   setEditingWorkout,
@@ -85,6 +87,8 @@ export function useWorkoutFormActions({
         userId: currentUserId,
         name: payload.name,
         steps: payload.steps,
+        tags: editingWorkout?.tags,
+        favorite: editingWorkout?.favorite,
       });
 
       // Prefer fetching fresh data if the API response is partial.
