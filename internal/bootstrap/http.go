@@ -18,25 +18,19 @@ func NewHTTPConfig(
 	version, commit string,
 ) httpserver.Config {
 	return httpserver.Config{
-		InfrastructureConfig: httpserver.InfrastructureConfig{
-			RoutePrefix: cfg.Server.RoutePrefix,
-			Assets:      assets,
-			Logger:      logger,
-			AccessLog:   cfg.Logging.AccessLog,
-			HealthStore: infrastructure.store,
-			Version:     version,
-			Commit:      commit,
-		},
-		AuthenticationConfig: httpserver.AuthenticationConfig{
-			Browser: application.browser,
-		},
-		ApplicationConfig: httpserver.ApplicationConfig{
-			Authentication: application.authentication,
-			System:         application.system,
-			Users:          application.users,
-			Exercises:      application.exercises,
-			Workouts:       application.workouts,
-			Trainings:      application.trainings,
-		},
+		RoutePrefix:    cfg.Server.RoutePrefix,
+		Assets:         assets,
+		Logger:         logger,
+		AccessLog:      cfg.Logging.AccessLog,
+		HealthStore:    infrastructure.store,
+		Version:        version,
+		Commit:         commit,
+		Browser:        application.browser,
+		Authentication: application.authentication,
+		System:         application.system,
+		Users:          application.users,
+		Exercises:      application.exercises,
+		Workouts:       application.workouts,
+		Trainings:      application.trainings,
 	}
 }

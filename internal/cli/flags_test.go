@@ -21,7 +21,7 @@ func clearEnv(t *testing.T) {
 		if !strings.HasPrefix(entry, "MOTUS_") {
 			continue
 		}
-		key := strings.SplitN(entry, "=", 2)[0]
+		key, _, _ := strings.Cut(entry, "=")
 		value, existed := os.LookupEnv(key)
 		if existed {
 			t.Cleanup(func() { _ = os.Setenv(key, value) })

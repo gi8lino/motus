@@ -11,11 +11,9 @@ import (
 
 func TestApplicationMountsRoutePrefix(t *testing.T) {
 	handler := New(Config{
-		InfrastructureConfig: InfrastructureConfig{
-			RoutePrefix: "/motus",
-			Assets: fstest.MapFS{
-				"index.html": {Data: []byte(`<base href="{{.BaseHref}}">`)},
-			},
+		RoutePrefix: "/motus",
+		Assets: fstest.MapFS{
+			"index.html": {Data: []byte(`<base href="{{.BaseHref}}">`)},
 		},
 	}).Application
 
@@ -29,12 +27,10 @@ func TestApplicationMountsRoutePrefix(t *testing.T) {
 func TestApplicationServesFaviconSVG(t *testing.T) {
 	const icon = `<svg xmlns="http://www.w3.org/2000/svg"></svg>`
 	handler := New(Config{
-		InfrastructureConfig: InfrastructureConfig{
-			RoutePrefix: "/motus",
-			Assets: fstest.MapFS{
-				"index.html": {Data: []byte(`<base href="{{.BaseHref}}">`)},
-				"motus.svg":  {Data: []byte(icon)},
-			},
+		RoutePrefix: "/motus",
+		Assets: fstest.MapFS{
+			"index.html": {Data: []byte(`<base href="{{.BaseHref}}">`)},
+			"motus.svg":  {Data: []byte(icon)},
 		},
 	}).Application
 

@@ -71,7 +71,7 @@ type WorkoutStep struct {
 	EstimatedSeconds      int             `json:"estimatedSeconds"`                // EstimatedSeconds is the target duration.
 	SoundKey              string          `json:"soundKey"`                        // SoundKey plays on step completion.
 	Subsets               []WorkoutSubset `json:"subsets"`                         // Subsets hold exercises for set steps.
-	PauseOptions          PauseOptions    `json:"pauseOptions,omitempty"`          // PauseOptions configure pause behavior.
+	PauseOptions          PauseOptions    `json:"pauseOptions"`                    // PauseOptions configure pause behavior.
 	RepeatCount           int             `json:"repeatCount,omitempty"`           // RepeatCount repeats the step group.
 	RepeatRestSeconds     int             `json:"repeatRestSeconds,omitempty"`     // RepeatRestSeconds is rest between repeats.
 	RepeatRestAfterLast   bool            `json:"repeatRestAfterLast,omitempty"`   // RepeatRestAfterLast includes rest after last repeat.
