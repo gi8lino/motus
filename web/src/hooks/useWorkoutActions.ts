@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { createWorkout, updateWorkout } from "../api";
+import { createWorkout, deleteWorkout, updateWorkout } from "../api";
 import type { AskConfirmOptions, Workout } from "../types";
 import { MESSAGES, PROMPTS, toErrorMessage } from "../utils/messages";
 import { duplicateWorkoutDraft } from "../components/workouts/workoutDraftReducer";
@@ -21,13 +21,6 @@ type UseWorkoutActionsArgs = {
   ) => Promise<boolean>;
   notify: (message: string) => Promise<void>;
   currentUserId: string | null;
-
-  /**
-   * Optional persistence hooks.
-   * If you already have API helpers (delete/share endpoints), plug them in here
-   * without changing the UI components.
-   */
-  deleteWorkoutApi?: (workoutId: string) => Promise<void>;
 };
 
 /**
@@ -47,7 +40,6 @@ export function useWorkoutActions({
   askConfirm,
   notify,
   currentUserId,
-  deleteWorkoutApi,
 }: UseWorkoutActionsArgs) {
   const newWorkout = useCallback(() => {
     setSelectedWorkoutId(null);
@@ -72,9 +64,7 @@ export function useWorkoutActions({
       if (!ok) return;
 
       try {
-        if (deleteWorkoutApi) {
-          await deleteWorkoutApi(workoutId);
-        }
+        await deleteWorkout(workoutId);
 
         // Always update local list so UI reflects deletion immediately.
         setWorkouts((prev) =>
@@ -94,7 +84,6 @@ export function useWorkoutActions({
     },
     [
       askConfirm,
-      deleteWorkoutApi,
       notify,
       selectedWorkoutId,
       setEditingWorkout,
