@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/containeroo/appkit v0.16.0
-	github.com/containeroo/httpkit v0.4.1
+	github.com/containeroo/httpkit v0.5.1
 	github.com/containeroo/tinyflags v0.19.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/stretchr/testify v1.12.1
